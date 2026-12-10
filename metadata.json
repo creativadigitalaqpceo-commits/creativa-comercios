@@ -1,0 +1,6 @@
+{
+  "name": "Galerías - SaaS Integral Multi-Tenant para Comercios",
+  "description": "Plataforma SaaS multi-tenant para comercios con arquitectura basada en Event Bus, que consolida 6 módulos (Catálogo, Pedidos, CRM, Agenda, Análisis y Almacén) con RBAC, catálogo público y monitoreo de infraestructura.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
