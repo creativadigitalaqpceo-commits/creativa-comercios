@@ -228,102 +228,6 @@ export const LoginModule: React.FC = () => {
                 </div>
               </div>
             </div>
-
-            {/* Collapsible / Auto-shown Supabase Configuration Card */}
-            {(!isSupabaseConnected || showSupabasePanel) && (
-              <div className="p-4 rounded-2xl bg-slate-950/90 border border-emerald-500/40 shadow-xl space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center space-x-2">
-                    <Database className="w-4 h-4 text-emerald-400" />
-                    <span className="text-xs font-bold text-white">
-                      Conexión Directa con Supabase (Obligatoria)
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={handleCopyFixPoliciesSql}
-                      className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-[11px] font-semibold text-amber-300 border border-amber-500/40 transition cursor-pointer"
-                      title="Copiar SQL para corregir políticas RLS y permisos sin borrar tablas"
-                    >
-                      {copiedFixSql ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                      <span>{copiedFixSql ? 'RLS Copiado' : 'Copiar fix_policies.sql'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleCopySchemaSql}
-                      className="flex items-center space-x-1 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-emerald-300 border border-slate-700 transition cursor-pointer"
-                    >
-                      {copiedSql ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                      <span>{copiedSql ? 'SQL Copiado' : 'Copiar schema.sql'}</span>
-                    </button>
-                  </div>
-                </div>
-
-                {supabaseError && (
-                  <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-[11px] leading-relaxed flex flex-col gap-2">
-                    <span>{supabaseError}</span>
-                    <button
-                      type="button"
-                      onClick={handleCopyFixPoliciesSql}
-                      className="self-start inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[10px] transition cursor-pointer"
-                    >
-                      {copiedFixSql ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                      <span>{copiedFixSql ? '¡SQL RLS Copiado!' : 'Copiar fix_policies.sql para SQL Editor'}</span>
-                    </button>
-                  </div>
-                )}
-
-                <form onSubmit={handleConnectSupabase} className="space-y-2.5 text-xs">
-                  <div>
-                    <label className="block text-[11px] text-slate-400 mb-1">Supabase Project URL</label>
-                    <input
-                      type="url"
-                      value={sbUrl}
-                      onChange={(e) => setSbUrl(e.target.value)}
-                      placeholder="https://tu-proyecto.supabase.co"
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-[11px] focus:outline-none focus:border-emerald-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] text-slate-400 mb-1 flex items-center gap-1">
-                      <Key className="w-3 h-3 text-slate-400" />
-                      <span>Supabase Anon Public Key</span>
-                    </label>
-                    <input
-                      type="password"
-                      value={sbAnonKey}
-                      onChange={(e) => setSbAnonKey(e.target.value)}
-                      placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-                      className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono text-[11px] focus:outline-none focus:border-emerald-500"
-                    />
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <button
-                      type="submit"
-                      disabled={isConnectingSb}
-                      className="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition disabled:opacity-50 cursor-pointer"
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 ${isConnectingSb ? 'animate-spin' : ''}`} />
-                      <span>Conectar y Cargar Datos</span>
-                    </button>
-
-                    {isSupabaseConnected && availableUsers.length === 0 && (
-                      <button
-                        type="button"
-                        onClick={handleSeedFromLogin}
-                        disabled={isSeedingSb}
-                        className="flex items-center space-x-1.5 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-[11px] transition disabled:opacity-50 cursor-pointer"
-                      >
-                        <Zap className={`w-3.5 h-3.5 ${isSeedingSb ? 'animate-spin' : ''}`} />
-                        <span>{isSeedingSb ? 'Sembrando...' : 'Cargar Datos de Prueba'}</span>
-                      </button>
-                    )}
-                  </div>
-                </form>
-              </div>
-            )}
           </div>
         </div>
 
@@ -333,26 +237,10 @@ export const LoginModule: React.FC = () => {
             <div>
               <h2 className="text-lg font-bold text-slate-900">Ingreso al Sistema</h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Validación directa contra usuarios en Supabase
+                Validación de credenciales
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowSupabasePanel((prev) => !prev)}
-              title="Configurar conexión Supabase"
-              className="shrink-0 inline-flex items-center space-x-1 px-2 py-1 rounded-lg text-[10px] font-bold border cursor-pointer"
-            >
-              <Database className="w-3 h-3" />
-              <span>Configurar Supabase</span>
-            </button>
           </div>
-
-          {errorMessage && (
-            <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start space-x-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
 
           {errorMessage && (
             <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start space-x-2">
@@ -407,7 +295,7 @@ export const LoginModule: React.FC = () => {
               </div>
             </div>
 
-            {/* Remember & Supabase Link */}
+            {/* Remember me */}
             <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
               <label className="flex items-center space-x-1.5 cursor-pointer">
                 <input
@@ -417,13 +305,6 @@ export const LoginModule: React.FC = () => {
                 />
                 <span>Recordar sesión en este equipo</span>
               </label>
-              <button
-                type="button"
-                onClick={() => setShowSupabasePanel((prev) => !prev)}
-                className="text-indigo-600 hover:underline cursor-pointer font-medium"
-              >
-                Configurar Supabase
-              </button>
             </div>
 
             {/* Submit Button */}
