@@ -266,20 +266,22 @@ export const Header: React.FC = () => {
             </span>
           </div>
 
-          {/* Supabase Live Data Status Pill */}
-          <button
-            onClick={() => {
-              const creds = getSupabaseCredentials();
-              setSbUrlInput(creds.url);
-              setSbKeyInput(creds.anonKey);
-              setShowSupabaseModal(true);
-            }}
-            title="Base de datos"
-            className="flex items-center space-x-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold border transition cursor-pointer bg-slate-800/90 border-slate-700 text-slate-200 hover:bg-slate-700/90"
-          >
-            <Database className="w-3 h-3 text-slate-300" />
-            <span className="hidden sm:inline">Base de Datos</span>
-          </button>
+          {/* Supabase Live Data Status Pill - Solo Super Admin */}
+          {isSuperAdmin && (
+            <button
+              onClick={() => {
+                const creds = getSupabaseCredentials();
+                setSbUrlInput(creds.url);
+                setSbKeyInput(creds.anonKey);
+                setShowSupabaseModal(true);
+              }}
+              title="Base de datos"
+              className="flex items-center space-x-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold border transition cursor-pointer bg-slate-800/90 border-slate-700 text-slate-200 hover:bg-slate-700/90"
+            >
+              <Database className="w-3 h-3 text-slate-300" />
+              <span className="hidden sm:inline">Base de Datos</span>
+            </button>
+          )}
 
           {/* Quick Access to Supabase DB for Super Admin */}
           {isSuperAdmin && (
@@ -305,14 +307,16 @@ export const Header: React.FC = () => {
           </button>
 
 
-          {/* Reseed / Reload Supabase Data */}
-          <button
-            onClick={resetToInitialData}
-            title="Recargar / Resembrar datos en Supabase"
-            className="flex items-center space-x-1 px-2 py-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 text-[11px] transition"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-          </button>
+          {/* Reseed / Reload Supabase Data - Solo Super Admin */}
+          {isSuperAdmin && (
+            <button
+              onClick={resetToInitialData}
+              title="Recargar / Resembrar datos en Supabase"
+              className="flex items-center space-x-1 px-2 py-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 text-[11px] transition"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -690,16 +694,18 @@ export const Header: React.FC = () => {
             {/* Drawer Footer */}
             <div className="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-500">
               <span>Arequipa • <strong className="text-slate-900">PEN (S/)</strong></span>
-              <button
-                onClick={() => {
-                  resetToInitialData();
-                  setMobileMenuOpen(false);
-                }}
-                className="flex items-center space-x-1 text-indigo-600 font-semibold hover:underline"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Sincronizar Supabase</span>
-              </button>
+              {isSuperAdmin && (
+                <button
+                  onClick={() => {
+                    resetToInitialData();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="flex items-center space-x-1 text-indigo-600 font-semibold hover:underline"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Sincronizar Supabase</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -740,8 +746,8 @@ export const Header: React.FC = () => {
         </nav>
       )}
 
-      {/* 6. Supabase Connection & Live Data Modal */}
-      {showSupabaseModal && (
+      {/* 6. Supabase Connection & Live Data Modal - Solo Super Admin */}
+      {isSuperAdmin && showSupabaseModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden text-slate-800">
             {/* Modal Header */}

@@ -1,13 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSaas } from '../../context/SaasContext';
 import {
-  getSupabaseCredentials,
-  saveSupabaseCredentials,
-  SUPABASE_SQL_SCHEMA,
-  SUPABASE_FIX_POLICIES_SQL,
-  seedSupabaseTestData,
-} from '../../services/supabase';
-import {
   Lock,
   User as UserIcon,
   Eye,
@@ -18,25 +11,13 @@ import {
   ArrowRight,
   Sparkles,
   AlertCircle,
-  Database,
-  RefreshCw,
-  CheckCircle2,
-  Copy,
-  Check,
-  Key,
-  Zap,
 } from 'lucide-react';
 
 export const LoginModule: React.FC = () => {
   const {
     login,
-    isSupabaseConnected,
-    isSupabaseLoading,
-    supabaseError,
-    reloadFromSupabase,
     tenants,
     availableUsers,
-    addToast,
   } = useSaas();
 
   const [identifier, setIdentifier] = useState('');
@@ -45,23 +26,8 @@ export const LoginModule: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Supabase Setup Panel State
-  const [showSupabasePanel, setShowSupabasePanel] = useState(false);
-  const [sbUrl, setSbUrl] = useState('');
-  const [sbAnonKey, setSbAnonKey] = useState('');
-  const [isConnectingSb, setIsConnectingSb] = useState(false);
-  const [isSeedingSb, setIsSeedingSb] = useState(false);
-  const [copiedSql, setCopiedSql] = useState(false);
-  const [copiedFixSql, setCopiedFixSql] = useState(false);
-
   // Live Lima Time (America/Lima UTC-5)
   const [limaTime, setLimaTime] = useState('');
-
-  useEffect(() => {
-    const creds = getSupabaseCredentials();
-    setSbUrl(creds.url);
-    setSbAnonKey(creds.anonKey);
-  }, []);
 
   useEffect(() => {
     const updateTime = () => {
@@ -85,15 +51,6 @@ export const LoginModule: React.FC = () => {
     e.preventDefault();
     setErrorMessage(null);
 
-    if (!isSupabaseConnected) {
-      setShowSupabasePanel(true);
-      setErrorMessage(
-        supabaseError ||
-          'Debes conectar tu proyecto de Supabase antes de iniciar sesión. Configura tu Project URL y Anon Key.'
-      );
-      return;
-    }
-
     setIsLoading(true);
     setTimeout(() => {
       const res = login(identifier, password);
@@ -102,49 +59,6 @@ export const LoginModule: React.FC = () => {
         setErrorMessage(res.message || 'Error al iniciar sesión.');
       }
     }, 250);
-  };
-
-  const handleConnectSupabase = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!sbUrl.trim() || !sbAnonKey.trim()) {
-      addToast('warning', 'Campos incompletos', 'Ingresa la Project URL y Anon Public Key de Supabase.');
-      return;
-    }
-
-    setIsConnectingSb(true);
-    saveSupabaseCredentials(sbUrl.trim(), sbAnonKey.trim());
-    const ok = await reloadFromSupabase(true);
-    setIsConnectingSb(false);
-    if (ok) {
-      setErrorMessage(null);
-      setShowSupabasePanel(false);
-    }
-  };
-
-  const handleSeedFromLogin = async () => {
-    setIsSeedingSb(true);
-    const res = await seedSupabaseTestData();
-    if (res.success) {
-      addToast('success', 'Datos cargados en Supabase', res.message);
-      await reloadFromSupabase(true);
-    } else {
-      addToast('warning', 'Aviso al cargar datos', res.message);
-    }
-    setIsSeedingSb(false);
-  };
-
-  const handleCopySchemaSql = () => {
-    navigator.clipboard.writeText(SUPABASE_SQL_SCHEMA);
-    setCopiedSql(true);
-    addToast('purple', 'schema.sql Copiado', 'Pégalo y ejecútalo en el SQL Editor de tu proyecto Supabase.');
-    setTimeout(() => setCopiedSql(false), 2500);
-  };
-
-  const handleCopyFixPoliciesSql = () => {
-    navigator.clipboard.writeText(SUPABASE_FIX_POLICIES_SQL);
-    setCopiedFixSql(true);
-    addToast('purple', 'fix_policies.sql Copiado', 'Pégalo y ejecútalo (RUN) en el SQL Editor de Supabase para corregir RLS.');
-    setTimeout(() => setCopiedFixSql(false), 2500);
   };
 
   return (
@@ -190,7 +104,7 @@ export const LoginModule: React.FC = () => {
               Control de Accesos por Rol de Usuario
             </h1>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              El sistema opera 100% conectado a <strong>Supabase PostgreSQL</strong>: el <strong>Superusuario</strong> gestiona la infraestructura completa, mientras que cada comercio dispone de 2 perfiles: <strong>Administrador</strong> y <strong>Vendedor</strong>.
+              El sistema opera 100% en modo multi-tenancy: cada comercio tiene perfiles de <strong>Administrador</strong> y <strong>Vendedor</strong>, con control de accesos basado en roles.
             </p>
           </div>
 
@@ -342,4 +256,3 @@ export const LoginModule: React.FC = () => {
     </div>
   );
 };
-
