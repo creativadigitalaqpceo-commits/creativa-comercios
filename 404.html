@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Creativa Comercios - Redirect</title>
+</head>
+<body>
+  <script type="module">
+    // SPA fallback: preserve path & query, load index.html so client-side router handles it
+    const p = window.location.pathname;
+    const q = window.location.search;
+    window.location.replace(`/creativa-comercios/${p.replace(/^\/creativa-comercios\//, '')}${q}`);
+  </script>
+</body>
+</html>
