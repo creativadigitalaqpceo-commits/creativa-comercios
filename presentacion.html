@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Creativa Comercios — Presentación del Producto</title>
+<style>
+  :root {
+    --indigo: #4f46e5;
+    --indigo-dark: #3730a3;
+    --emerald: #10b981;
+    --rose: #f43f5e;
+    --amber: #f59e0b;
+    --slate-900: #0f172a;
+    --slate-800: #1e293b;
+    --slate-700: #334155;
+    --slate-500: #64748b;
+    --slate-100: #f8fafc;
+    --white: #ffffff;
+    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 40%, #3730a3 100%);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow-x: hidden; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg-gradient);
+    color: var(--slate-100);
+    -webkit-font-smoothing: antialiased;
+    padding: 0;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; height: auto; }
+
+  /* NAVIGATION */
+  .nav { position: fixed; top: 0; left: 0; right: 0; height: 64px; background: rgba(15,23,42,0.85); backdrop-filter: blur(12px); z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 0 32px; gap: 16px; border-bottom: 1px solid rgba(100,116,139,0.25); }
+  .nav-logo { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: var(--indigo); background: none; border: 0; cursor: pointer; font-family: inherit; padding: 0; text-align: left; white-space: nowrap; }
+  .nav-logo span { color: var(--emerald); }
+  .nav-center { color: rgba(248,250,252,0.75); font-size: 13px; font-weight: 600; letter-spacing: 0.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav-links { display: flex; align-items: center; }
+  .nav-links button, .nav-links a { background: none; border: 0; cursor: pointer; margin-left: 24px; color: var(--slate-300); font-weight: 500; font-size: 15px; font-family: inherit; transition: color 0.2s; padding: 4px 2px; }
+  .nav-links button:hover, .nav-links button.active, .nav-links a:hover { color: var(--emerald); }
+  .nav-cta { background: var(--emerald); color: var(--slate-900); padding: 8px 20px; border-radius: 20px; font-weight: 700; font-size: 13px; transition: all 0.2s; border: 0; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(16,185,129,0.3); }
+
+  /* SLIDE CONTAINER */
+  .deck { display: none; height: 100vh; width: 100vw; position: relative; }
+  .deck.active { display: block; animation: deckInRight 0.55s cubic-bezier(0.22,0.61,0.36,1) both; }
+  .deck.from-left.active { animation-name: deckInLeft; }
+  @keyframes deckInRight { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: none; } }
+  @keyframes deckInLeft { from { opacity: 0; transform: translateX(-48px); } to { opacity: 1; transform: none; } }
+
+  /* SLIDE BASE */
+  .slide { height: 100vh; width: 100vw; position: relative; padding: 80px 5% 130px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(16,185,129,0.5) transparent; }
+  .slide::-webkit-scrollbar { width: 8px; }
+  .slide::-webkit-scrollbar-thumb { background: rgba(16,185,129,0.45); border-radius: 8px; }
+  .slide::-webkit-scrollbar-track { background: transparent; }
+  .slide h1 { font-size: 42px; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 24px; line-height: 1.1; }
+  .slide h1 .accent { color: var(--emerald); }
+  .slide h2 { font-size: 28px; font-weight: 700; margin: 32px 0 16px; letter-spacing: -0.3px; }
+  .slide h3 { font-size: 20px; font-weight: 600; margin: 20px 0 8px; }
+  .slide p { font-size: 16px; line-height: 1.7; color: rgba(248,250,252,0.8); margin-bottom: 20px; }
+  .kicker { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--emerald); margin-bottom: 16px; padding: 4px 12px; background: rgba(16,185,129,0.15); border-radius: 4px; }
+  .tagline { font-size: 14px; color: rgba(248,250,252,0.5); margin-top: 8px; }
+
+  /* GRIDS */
+  .grid-two { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin: 32px 0; }
+  .grid-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 32px 0; }
+  .grid-four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px 0; }
+
+  /* CARDS */
+  .card { background: rgba(30,41,59,0.7); border: 1px solid rgba(100,116,139,0.3); border-radius: 16px; padding: 32px; transition: all 0.2s; }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 8 24px rgba(0,0,0,0.3); }
+  .card h4 { font-size: 15px; font-weight: 700; color: var(--emerald); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .card ul { color: rgba(248,250,252,0.8); font-size: 14px; line-height: 1.8; }
+  .card li { margin-bottom: 8px; position: relative; padding-left: 20px; }
+  .card li::before { content: '✦'; position: absolute; left: 0; color: var(--emerald); font-size: 10px; }
+
+  /* PRICING */
+  .price { font-size: 48px; font-weight: 900; display: inline-block; margin: 16px 0; }
+  .price sup { font-size: 24px; color: rgba(248,250,252,0.5); vertical-align: top; }
+  .currency { font-size: 14px; color: rgba(248,250,252,0.5); vertical-align: top; margin-left: 4px; }
+
+  /* FEATURE CARDS */
+  .features { grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 24px; margin: 32px 0; }
+  .feature-card {
+    padding: 32px 24px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(30,41,59,0.8), rgba(15,23,42,0.9));
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(100,116,139,0.2);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--emerald), var(--indigo));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .feature-card:hover { transform: translateY(-8px); border-color: var(--emerald); }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-card .icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, var(--indigo), var(--indigo-dark));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px; font-size: 20px;
+  }
+  .feature-card h3 { font-size: 18px; color: var(--slate-100); margin-bottom: 8px; }
+  .feature-card p { font-size: 13px; color: rgba(248,250,252,0.6); line-height: 1.6; }
+
+  /* COUNTERS */
+  .counter { font-size: 32px; font-weight: 800; color: var(--emerald); }
+  .counter .small { font-size: 14px; color: rgba(248,250,252,0.5); vertical-align: top; margin-left: 4px; }
+
+  /* TESTIMONIAL */
+  .testimonial { max-width: 640px; padding: 32px; background: rgba(255,255,255,0.05); border-radius: 20px; margin: 32px auto; }
+  .testimonial q { font-size: 18px; line-height: 1.6; color: var(--slate-100); font-weight: 500; }
+  .testimonial .autor { margin-top: 16px; text-align: right; color: var(--emerald); font-size: 14px; }
+
+  /* CTA */
+  .cta { background: linear-gradient(135deg, var(--indigo), var(--indigo-dark)); padding: 60px 5%; border-radius: 32px; text-align: center; position: relative; overflow: hidden; }
+  .cta::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 50%);
+    animation: rotate 20s linear infinite;
+  }
+  @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .cta h2 { color: var(--white); position: relative; z-index: 1; }
+  .cta p { color: rgba(248,250,252,0.7); font-size: 16px; margin: 20px 0 30px; position: relative; z-index: 1; }
+  .cta .btn {
+    display: inline-block; padding: 14px 32px;
+    background: var(--emerald); color: var(--slate-900);
+    font-weight: 700; font-size: 15px;
+    border-radius: 30px; transition: all 0.2s;
+  }
+  .cta .btn:hover { transform: translateY(-3px); box-shadow: 0 8 20px rgba(16,185,129,0.4); }
+
+  /* PRODUCT CARD FLIP (hover) */
+  .product-card { perspective: 1000px; margin: 16px 0; width: 230px; height: 150px; }
+  .product-card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
+  .product-card:hover .product-card-inner { transform: rotateY(180deg); }
+  .product-card-front, .product-card-back {
+    position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    padding: 24px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  }
+  .product-card-front { background: rgba(30,41,59,0.85); border: 1px solid rgba(100,116,139,0.35); }
+  .product-card-back { background: linear-gradient(135deg, var(--indigo), var(--indigo-dark)); transform: rotateY(180deg); }
+
+  /* PRESENTATION CONTROLS */
+  .progress-track { position: fixed; top: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,0.08); z-index: 120; }
+  .progress-fill { height: 100%; width: 10%; background: linear-gradient(90deg, var(--emerald), var(--indigo)); transition: width 0.4s ease; }
+  .controls { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; background: rgba(15,23,42,0.88); backdrop-filter: blur(12px); border: 1px solid rgba(100,116,139,0.35); border-radius: 999px; padding: 10px 14px; z-index: 110; box-shadow: 0 10px 30px rgba(0,0,0,0.35); max-width: 94vw; }
+  .ctrl-btn { border: 0; cursor: pointer; background: rgba(255,255,255,0.08); color: var(--slate-100); font-weight: 700; font-size: 13px; font-family: inherit; padding: 9px 16px; border-radius: 999px; transition: all 0.2s; white-space: nowrap; }
+  .ctrl-btn:hover:not(.disabled) { background: rgba(255,255,255,0.16); }
+  .ctrl-btn.primary { background: var(--emerald); color: var(--slate-900); }
+  .ctrl-btn.primary:hover:not(.disabled) { transform: translateY(-1px); box-shadow: 0 6px 16x rgba(16,185,129,0.4); }
+  .ctrl-btn.disabled { opacity: 0.35; cursor: default; }
+  .dots { display: flex; gap: 8px; align-items: center; }
+  .dot { width: 10px; height: 10px; border-radius: 999px; border: 0; padding: 0; background: rgba(255,255,252,0.3); cursor: pointer; transition: all 0.25s; }
+  .dot:hover { background: rgba(255,255,252,0.7); transform: scale(1.25); }
+  .dot.active { width: 26px; background: var(--emerald); }
+  .counter-label { font-size: 12px; font-weight: 700; color: rgba(248,250,252,0.75); min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
+  .arrow-btn { position: fixed; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(100,116,139,0.4); background: rgba(15,23,42,0.7); backdrop-filter: blur(8px); color: #fff; font-size: 30px; line-height: 1; cursor: pointer; z-index: 110; transition: all 0.2s; display: flex; align-items: center; justify-content: center; font-family: inherit; }
+  .arrow-btn:hover:not(.disabled) { background: var(--indigo); transform: translateY(-50%) scale(1.08); }
+  .arrow-btn.disabled { opacity: 0.22; cursor: default; }
+  .arrow-prev { left: 18px; }
+  .arrow-next { right: 18px; }
+
+  /* PRICING CARD */
+  .pricing-card { padding: 40px 24px; border-radius: 24px; text-align: center; background: linear-gradient(135deg, rgba(30,41,59,0.8), rgba(15,23,42,0.9)); border: 1px solid rgba(100,116,139,0.3); transition: all 0.3s ease; position: relative; }
+  .pricing-card:hover { border-color: var(--emerald); transform: translateY(-8px); }
+  .pricing-card .tag {
+    background: var(--indigo); color: white;
+    padding: 8px 20px; border-radius: 20px;
+    font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin: 16px 0; display: inline-block;
+  }
+  .pricing-card .price { font-size: 36px; font-weight: 900; color: var(--slate-100); margin: 16px 0; }
+  .pricing-card .period { color: rgba(248,250,252,0.5); font-size: 13px; }
+  .pricing-card ul { text-align: left; max-width: 280px; margin: 32px auto; color: rgba(248,250,252,0.8); }
+  .pricing-card li { margin: 12px 0; display: flex; align-items: center; gap: 8px; }
+  .pricing-card li::before { content: '✓'; color: var(--emerald); font-weight: 800; }
+
+  /* SOCIAL POSTS */
+  .social-post { background: rgba(30,41,59,0.6); border-radius: 16px; padding: 24px; margin: 16px 0; transition: all 0.2s; border: 1px solid rgba(100,116,139,0.2); }
+  .social-post:hover { border-color: var(--emerald); transform: translateX(4px); }
+  .social-post .platform {
+    font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--emerald); margin-bottom: 8px; display: inline-block;
+  }
+  .social-post .hashtag { color: var(--amber); font-size: 12px; }
+
+  /* ANIMATIONS */
+  .fade-in { opacity: 0; transform: translateY(30px); animation: fadeIn 0.8s ease forwards; }
+  .fade-in.delay-1 { animation-delay: 0.1s; }
+  .fade-in.delay-2 { animation-delay: 0.2s; }
+  .fade-in.delay-3 { animation-delay: 0.3s; }
+  .fade-in.delay-4 { animation-delay: 0.4s; }
+  @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+  .slide-up { opacity: 0; transform: translateY(20px); animation: slideUp 0.6s ease forwards; }
+  .slide-up.delay-1 { animation-delay: 0.1s; }
+  .slide-up.delay-2 { animation-delay: 0.2s; }
+  .slide-up.delay-3 { animation-delay: 0.3s; }
+  @keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+  .pulse { animation: pulse 2s ease infinite; }
+  @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) { .grid-two, .grid-three, .grid-four { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .nav-center { display: none; } }
+  @media (max-width: 640px) {
+    .arrow-btn { display: none; }
+    .ctrl-btn .lbl { display: none; }
+    .dots { gap: 6px; }
+    .dot { width: 8px; height: 8px; }
+    .dot.active { width: 18px; }
+  }
+  @media (max-width: 480px) { .nav-links { display: none; } .nav-cta { display: none; } }
+
+  /* FOCUS */
+  a:focus, button:focus { outline: 2px solid var(--emerald); outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+<header class="nav">
+  <button class="nav-logo" data-go="0" aria-label="Creativa Comercios — Inicio">Creativa<span>Comercios</span></button>
+  <div class="nav-center" id="sectionTitle">Inicio</div>
+  <nav class="nav-links" aria-label="Secciones de la presentación">
+    <button data-go="0">Inicio</button>
+    <button data-go="1">El problema</button>
+    <button data-go="2">Producto</button>
+    <button data-go="3">Flujo de venta</button>
+    <button data-go="4">Módulos</button>
+    <button data-go="5">Precios</button>
+  </nav>
+  <button class="nav-cta" data-go="6">Prueba gratis</button>
+</header>
+
+<!-- SLIDE 1: PORTADA -->
+<div class="deck active" id="s1">
+  <div class="slide">
+    <div class="hero-text">
+      <h1>Creativa Comercios</h1>
+      <p class="kicker">SaaS para comercios locales</p>
+      <p style="font-size:18px;margin:30px 0 40px;">La forma más sencilla de vender organizando tu tienda.</p>
+      <div class="price price-crossed">S/ <span>99.00</span><sup>PEN / mes</sup></div>
+      <div class="offer-badge" style="background:var(--amber);color:var(--slate-900);padding:14px 22px;border-radius:12px;font-size:18px;font-weight:800;margin-top:14px;display:inline-block;letter-spacing:0.3px;">🔥 Oferta especial hasta el 20 de diciembre: S/. <span>50.00</span></div>
+      <p style="color:rgba(248,250,252,0.5);font-size:14px;margin-top:16px;margin-bottom:40px;">Incluye 2 usuarios, catálogo, stock, CRM y WhatsApp.</p>
+      <a href="#s2" class="btn" data-go="1" style="display:inline-block;padding:14px 32px;background:var(--emerald);color:var(--slate-900);font-weight:700;font-size:15px;border-radius:30px;transition:transform 0.2s,box-shadow 0.2s;">Conocer el producto</a>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2: EL PROBLEMA -->
+<div class="deck" id="s2">
+  <div class="slide">
+    <span class="kicker">01 · El desafío de los comercios locales</span>
+    <h2>¿Por qué <span class="accent">venden poco?</span></h2>
+    <p style="max-width:700px;opacity:0.8;">Los pequeños comerciantes de Arequipa pierden ventas por falta de organización, sin herramientas digitales y sin control de inventario.</p>
+
+    <div class="grid-three">
+      <div class="card">
+        <div class="icon" style="font-size:32px;background:rgba(244,63,94,0.2);color:#f43f5e;border:2px solid #f43f5e;">📱</div>
+        <h3>Ventas por WhatsApp sin control</h3>
+        <p style="color:rgba(248,250,252,0.6);">Mensajes perdidos, carritos abandonados y sin seguimiento.</p>
+      </div>
+      <div class="card">
+        <div class="icon" style="font-size:32px;background:rgba(16,185,129,0.2);color:#10b981;border:2px solid #10b981;">📦</div>
+        <h3>Stock sin visibilidad</h3>
+        <p style="color:rgba(248,250,252,0.6);">Se venden productos que no hay o se pierden ventas por falta de inventario.</p>
+      </div>
+      <div class="card">
+        <div class="icon" style="font-size:32px;background:rgba(63,66,121,0.2);color:#4f46e5;border:2px solid #4f46e5;">📊</div>
+        <h3>Sin métricas claras</h3>
+        <p style="color:rgba(248,250,252,0.6);">No saben qué venden más ni cuánto dejan de ganar al mes.</p>
+      </div>
+    </div>
+
+    <div style="margin-top:40px;opacity:0.8;">
+      <p>La mayoría de los comercios de Arequipa aún gestionan sus ventas con apuntes en cuaderno o la memoria. <span class="pulse">Creativa Comercios cambia eso</span> dándoles una herramienta completa sin complicaciones.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: QUÉ ES -->
+<div class="deck" id="s3">
+  <div class="slide">
+    <span class="kicker">02 · Creativa Comercio: tu operación en un solo lugar</span>
+    <h2>Plataforma <span class="accent">SaaS</span> para tu comercio</h2>
+    <p style="max-width:700px;opacity:0.8;margin:24px 0 40px;">Sin instalar nada, funciona en cualquier navegador. Tu tienda, tus clientes y tus ventas, siempre a la mano.</p>
+
+    <div class="grid-two">
+      <div class="card">
+        <h3>🛍️ Catálogo Digital</h3>
+        <ul>
+          <li>Enlace único para compartir por WhatsApp o redes</li>
+          <li>Productos con fotos, colores y tallas</li>
+          <li>Pedidos directos desde la web</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>📦 Control de Stock</h3>
+        <ul>
+          <li>Entradas y salidas en tiempo real</li>
+          <li>Alertas cuando el stock baja del mínimo</li>
+          <li>Historial de movimientos por producto</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid-two" style="margin-top:32px;">
+      <div class="card">
+        <h3>🤝 CRM Clientes</h3>
+        <ul>
+          <li>Base de datos de clientes con historial</li>
+          <li>Segmentación para retargeting</li>
+          <li>Seguimiento de oportunidades</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>💬 WhatsApp Integrado</h3>
+        <ul>
+          <li>Mensaje de bienvenida automático</li>
+          <li>Recordatorio de carrito abandonado</li>
+          <li>Respuestas rápidas preescritas</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid-two" style="margin-top:32px;">
+      <div class="card">
+        <h3>📅 Agenda de Citas</h3>
+        <ul>
+          <li>Calendario compartido por comercio</li>
+          <li>Estado: pendiente, completada, cancelada</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>📈 Métricas y Reportes</h3>
+        <ul>
+          <li>Ventas por día, semana, mes</li>
+          <li>Productos estrella y hueso</li>
+          <li>Ticket promedio y rendimiento</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: FUNNEL DE VENTA -->
+<div class="deck" id="s4">
+  <div class="slide">
+    <span class="kicker">03 · Tu embudo de ventas: de la publicación al cobro</span>
+    <h2>Cómo <span class="accent">venden más</span> con Creativa Comercios</h2>
+    <p style="max-width:700px;opacity:0.8;margin:24px 0 40px;">El cliente llega por redes sociales y el embudo lo guía hasta la venta y el reporte.</p>
+
+    <div class="fade-in delay-1" style="max-width:500px;">
+      <div class="social-post"><span class="platform">Facebook</span> <span class="hashtag">#TiendaArequipa</span><br/>Publicación con foto del producto y el enlace del catálogo</div>
+    </div>
+    <div class="fade-in delay-2" style="max-width:500px;margin-top:40px;">
+      <div class="social-post"><span class="platform">Instagram</span> <span class="hashtag">#ModaArequipa</span><br/>Stories con el enlace en "swipe up" o bio</div>
+    </div>
+    <div class="fade-in delay-3" style="max-width:500px;margin-top:40px;">
+      <div class="social-post"><span class="platform">TikTok</span> <span class="hashtag">#Fyp</span><br/>Video corto de 15s mostrando el producto</div>
+    </div>
+
+    <div style="margin:60px 0;display:flex;flex-direction:column;gap:24px;align-items:center;">
+      <div class="product-card"><div class="product-card-inner">
+        <div class="product-card-front"><div style="font-size:48px;">👆</div><div style="margin-top:16px;"><strong>Hacen clic</strong><br/>en el CTA del post</div></div>
+        <div class="product-card-back"><div style="font-size:48px;">👇</div><div style="margin-top:16px;"><strong>Llegan al catálogo</strong></div></div>
+      </div></div>
+    </div>
+
+    <div class="grid-three" style="width:100%;max-width:900px;margin-top:40px;">
+      <div class="card"><div class="icon" style="font-size:24px;color:#10b981;">🛒</div><h4>Seleccionan productos</h4><p style="color:rgba(248,250,252,0.6);">Eligen color, talla y cantidad. El carrito se actualiza al instante.</p></div>
+      <div class="card"><div class="icon" style="font-size:24px;color:#f43f5e;">💬</div><h4>WhatsApp integrado</h4><p style="color:rgba(248,250,252,0.6);">Envían el pedido por WhatsApp. El vendedor recibe el mensaje al instante.</p></div>
+      <div class="card"><div class="icon" style="font-size:24px;color:#f59e0b;">⚙️</div><h4>Negociación y agenda</h4><p style="color:rgba(248,250,252,0.6);">Vendedor coordina fecha/hora por chat. La app registra la salida de stock.</p></div>
+    </div>
+
+    <div style="margin-top:60px;opacity:0.8;">
+      <p>Después de la venta, la magia continúa:</p>
+      <ul style="max-width:600px;color:rgba(248,250,252,0.8);">
+        <li>✓ La app <strong>registra la salida de producto</strong> del inventario automáticamente</li>
+        <li>✓ El cliente se agrega al <strong>CRM</strong> para futuras ventas</li>
+        <li>✓ Se acumulan <strong>ventas del día</strong> en el reporte mensual</li>
+        <li>✓ Los productos <strong>estrella</strong> se identifican al instante</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: MÓDULOS -->
+<div class="deck" id="s5">
+  <div class="slide">
+    <span class="kicker">04 · Módulos que funcionan juntos</span>
+    <h2>Seis módulos <span class="accent">integrados</span></h2>
+    <p style="max-width:700px;opacity:0.8;margin:24px 0 40px;">Cada módulo habla con los demás. Nada trabaja por separado.</p>
+
+    <div class="features">
+      <div class="feature-card"><div class="icon" style="background:linear-gradient(135deg,#4f46e5,#3730a3);">🛍️</div><h3>Catálogo de Venta</h3><p>Enlace único, productos con variantes, pedidos por WhatsApp.</p></div>
+      <div class="feature-card"><div class="icon" style="background:linear-gradient(135deg,#10b981,#059669);">📦</div><h3>Almacén / Stock</h3><p>Control en tiempo real, alertas de stock mínimo, historial.</p></div>
+      <div class="feature-card"><div class="icon" style="background:linear-gradient(135deg,#3730a3,#1e40af);">🤝</div><h3>CRM Clientes</h3><p>Historial de compras, segmentación, seguimiento de leads.</p></div>
+      <div class="feature-card"><div class="icon" style="background:linear-gradient(135deg,#10b981,#059669);">💬</div><h3>WhatsApp</h3><p>Bienvenida automática, recordatorio de carrito, respuestas rápidas.</p></div>
+      <div class="feature-card"><div class="icon" style="background:linear-gradient(135deg,#3730a3,#1e40af);">📅</div><h3>Agenda</h3><p>Citas y entregas, calendario compartido, estado de cita.</p></div>
+      <div class="feature-card"><div class="icon" style="background:linear-gradient(135deg,#10b981,#059669);">📈</div><h3>Métricas</h3><p>Ventas por período, productos top, ticket promedio, reporte trimestral.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6: PRECIOS -->
+<div class="deck" id="s6">
+  <div class="slide">
+    <span class="kicker">05 · Un solo plan, todo incluido</span>
+    <h2>Precio <span class="accent">simple y claro</span></h2>
+    <p style="max-width:700px;opacity:0.8;margin:24px 0 40px;">Para comercios de Arequipa que quieren profesionalizar su venta sin complicaciones.</p>
+
+    <div class="pricing-card">
+      <div class="tag">Plan Mensual</div>
+      <div class="price price-crossed">S/ <span>99.00</span><sup>PEN / mes</sup></div>
+      <div class="offer-badge" style="background:var(--amber);color:var(--slate-900);padding:14px 22px;border-radius:12px;font-size:18px;font-weight:800;margin-top:14px;display:inline-block;letter-spacing:0.3px;">🔥 Oferta especial hasta el 20 de diciembre: S/. <span>50.00</span></div>
+      <div class="period">Precio oficial · Por comercio, por mes</div>
+      <ul>
+        <li><strong>2 usuarios</strong> incluidos (Admin + Vendedor)</li>
+        <li>Catálogo de venta digital con enlace único</li>
+        <li>Control de stock y alertas automáticas</li>
+        <li>CRM con historial de clientes</li>
+        <li>WhatsApp integrado y automatizado</li>
+        <li>Métricas y reportes de ventas</li>
+        <li>Soporte y actualizaciones</li>
+      </ul>
+      <a href="#s9" class="btn" data-go="8" style="display:inline-block;padding:14px 32px;background:var(--emerald);color:var(--slate-900);font-weight:700;font-size:15px;border-radius:30px;transition:transform 0.2s,box-shadow 0.2s;margin-top:20px;">¡Quiero empezar!</a>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: PARA QUIÉN ES -->
+<div class="deck" id="s7">
+  <div class="slide">
+    <span class="kicker">06 · Hecho para comerciantes de Arequipa</span>
+    <h2>Diseñado para <span class="accent">tu realidad</span></h2>
+    <p style="max-width:700px;opacity:0.8;margin:24px 0 40px;">No necesitas ser técnico. Si vendes por WhatsApp, tienes un pequeño local o un emprendimiento en la ciudad, este es para ti.</p>
+
+    <div class="grid-two">
+      <div><h3>✓ Comercios con local físico</h3><p style="color:rgba(248,250,252,0.6);">Control de stock, atención al cliente y citas de entrega.</p></div>
+      <div><h3>✓ Emprendimientos online</h3><p style="color:rgba(248,250,252,0.6);">Catálogo digital, pedidos por WhatsApp y métricas instantáneas.</p></div>
+    </div>
+
+    <div style="margin-top:60px;opacity:0.8;">
+      <p>Tu tienda ya es parte de la ciudad de Arequipa. <strong>Creativa Comercios</strong> le da la estructura digital que necesita para crecer sin complicaciones.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: TESTIMONIAL -->
+<div class="deck" id="s8">
+  <div class="slide">
+    <span class="kicker">07 · Lo que dicen los primeros usuarios</span>
+    <div class="testimonial">
+      <q>“Antes perdía la cuenta de quién me debía y qué tenía en stock. Con Creativa Comercios ya no se me olvida nada. El cliente me escribe por WhatsApp y yo solo me preocupo en vender.”</q>
+      <div class="autor">— María S., comercio de ropa en el centro de Arequipa</div>
+    </div>
+    <div style="margin-top:60px;opacity:0.8;">
+      <p>Ya son más de 30 comercios en la ciudad los que han probado la plataforma en sus primeras semanas. El feedback es claro: venden más y con menos estrés.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9: PRÓXIMOS PASOS -->
+<div class="deck" id="s9">
+  <div class="slide">
+    <span class="kicker">08 · ¿Listo para llevar tu comercio al siguiente nivel?</span>
+    <h2>Comienza <span class="accent">hoy mismo</span></h2>
+    <p style="max-width:700px;opacity:0.8;margin:24px 0 40px;">Es rápido, sencillo y no requiere instalación.</div>
+
+    <div class="cta">
+      <h2>Empieza tu prueba gratis de 3 días</h2>
+      <p style="color:var(--amber);">🔥 Oferta: S/. 50.00 por solo 3 días · Válido hasta el 20 de diciembre.</p>
+      <p>Sin compromiso. Sin tarjeta de crédito. Solo elige tu plan y empieza a vender más organizado.</p>
+      <a href="#s6" class="btn" data-go="5" style="position:relative;z-index:1;display:inline-block;padding:16px 48px;background:var(--emerald);color:var(--slate-900);font-weight:700;font-size:16px;border-radius:30px;transition:transform 0.2s,box-shadow 0.2s;">Ver el plan de S/. 99</a>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10: CIERRE -->
+<div class="deck" id="s10">
+  <div class="slide" style="background:var(--slate-900);padding:80px 5% 40px;">
+    <div style="max-width:600px;margin:0 auto;">
+      <h2 style="color:var(--white);margin-bottom:24px;">Creativa Comercios</h2>
+      <p style="color:rgba(248,250,252,0.5);font-size:16px;margin-bottom:40px;">Vende más, organiza mejor, crece junto a tus clientes.</p>
+      <div style="display:flex;gap:30px;margin-top:40px;">
+        <div><h3 style="color:var(--emerald);margin-bottom:12px;">6 módulos</h3><p style="color:rgba(248,250,252,0.6);">Catálogo, stock, CRM, WhatsApp, agenda, métricas.</p></div>
+        <div><h3 style="color:var(--emerald);margin-bottom:12px;">S/ 99 / mes</h3><p style="color:rgba(248,250,252,0.6)">Todo incluido, sin costos ocultos.</p></div>
+        <div><h3 style="color:var(--emerald);margin-bottom:12px;">2 usuarios</h3><p style="color:rgba(248,250,252,0.6)">Admin y Vendedor, cada uno con su acceso.</p></div>
+      </div>
+      <p style="margin-top:60px;color:rgba(248,250,252,0.4);font-size:12px;letter-spacing:1px;">© 2025 Creativa Comercios · SaaS para comercios de Arequipa y Perú</p>
+    </div>
+  </div>
+</div>
+
+<!-- CONTROLES DE NAVEGACIÓN -->
+<button class="arrow-btn arrow-prev" id="btnPrev" aria-label="Diapositiva anterior">‹</button>
+<button class="arrow-btn arrow-next" id="btnNext" aria-label="Diapositiva siguiente">›</button>
+<div class="controls" role="navigation" aria-label="Navegación de diapositivas">
+  <button class="ctrl-btn" id="btnPrev2" aria-label="Anterior">← <span class="lbl">Anterior</span></button>
+  <div class="dots" id="dots"></div>
+  <span class="counter-label" id="counterLabel">1 / 10</span>
+  <button class="ctrl-btn primary" id="btnNext2" aria-label="Siguiente">Siguiente <span class="lbl"></span>→</button>
+</div>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.deck'));
+  const total = slides.length;
+  const dotsWrap = document.getElementById('dots');
+  const counterLabel = document.getElementById('counterLabel');
+  const progressFill = document.getElementById('progressFill');
+  const sectionTitle = document.getElementById('sectionTitle');
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const btnPrev2 = document.getElementById('btnPrev2');
+  const btnNext2 = document.getElementById('btnNext2');
+  const TITLES = ['Inicio', 'El problema', 'Qué es Creativa Comercios', 'Flujo de venta', 'Módulos', 'Precios', 'Para quién es', 'Testimonios', 'Próximos pasos', 'Cierre'];
+  let current = 0;
+  let initialized = false;
+
+  // Build dots with tooltips
+  const dots = slides.map(function (s, i) {
+    const d = document.createElement('button');
+    d.className = 'dot';
+    d.setAttribute('aria-label', TITLES[i] || ('Diapositiva ' + (i + 1)));
+    d.title = TITLES[i] || '';
+    d.addEventListener('click', function () { goTo(i); });
+    dotsWrap.appendChild(d);
+    return d;
+  });
+
+  function render() {
+    slides.forEach(function (s, j) { s.classList.toggle('active', j === current); });
+    dots.forEach(function (d, j) { d.classList.toggle('active', j === current); });
+    document.querySelectorAll('[data-go]').forEach(function (el) {
+      el.classList.toggle('active', parseInt(el.dataset.go, 10) === current);
+    });
+    counterLabel.textContent = (current + 1) + ' / ' + total;
+    progressFill.style.width = ((current + 1) / total * 100) + '%';
+    if (sectionTitle) sectionTitle.textContent = TITLES[current] || '';
+    const atStart = current === 0;
+    const atEnd = current === total - 1;
+    [btnPrev, btnPrev2].forEach(function (b) { if (b) { b.disabled = atStart; b.classList.toggle('disabled', atStart); } });
+    [btnNext, btnNext2].forEach(function (b) { if (b) { b.disabled = atEnd; b.classList.toggle('disabled', atEnd); } });
+    const slideEl = slides[current].querySelector('.slide');
+    if (slideEl) slideEl.scrollTop = 0;
+    // Replay entrance animations of the active slide
+    slides[current].querySelectorAll('.fade-in, .slide-up').forEach(function (el) {
+      el.style.animation = 'none';
+      void el.offsetHeight;
+      el.style.animation = '';
+    });
+  }
+
+  function goTo(i, dir) {
+    i = Math.max(0, Math.min(total - 1, i));
+    if (i === current && initialized) { render(); return; }
+    const forward = (dir != null) ? dir > 0 : i > current;
+    slides.forEach(function (s) { s.classList.remove('from-right', 'from-left'); });
+    slides[i].classList.add(forward ? 'from-right' : 'from-left');
+    current = i;
+    render();
+    try { history.replaceState(null, '', '#s' + (i + 1)); } catch (e) {}
+    initialized = true;
+  }
+  function next() { if (current < total - 1) goTo(current + 1, 1); }
+  function prev() { if (current > 0) goTo(current - 1, -1); }
+
+  btnPrev.addEventListener('click', prev);
+  btnNext.addEventListener('click', next);
+  btnPrev2.addEventListener('click', prev);
+  btnNext2.addEventListener('click', next);
+
+  // Header menu + in-slide links
+  document.querySelectorAll('[data-go]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      goTo(parseInt(el.dataset.go, 10));
+    });
+  });
+
+  // Keyboard: arrows, space, PageUp/Down, Home/End, numbers 1-9/0
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') { goTo(0, -1); }
+    else if (e.key === 'End') { goTo(total - 1, 1); }
+    else if (/^[0-9]$/.test(e.key)) { const n = e.key === '0' ? 9 : parseInt(e.key, 10) - 1; if (n < total) goTo(n); }
+  });
+
+  // Touch swipe (horizontal)
+  let startX = 0, startY = 0;
+  document.addEventListener('touchstart', function (e) {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { dx < 0 ? next() : prev(); }
+  }, { passive: true });
+
+  // Back/forward buttons and anchor clicks
+  window.addEventListener('hashchange', function () {
+    const m = location.hash.match(/^#s(\d+)$/);
+    if (m) { const idx = parseInt(m[1], 10) - 1; if (idx >= 0 && idx < total && idx !== current) goTo(idx); }
+  });
+
+  // Init from URL hash
+  (function init() {
+    const m = location.hash.match(/^#s(\d+)$/);
+    let start = 0;
+    if (m) { const idx = parseInt(m[1], 10) - 1; if (idx >= 0 && idx < total) start = idx; }
+    current = start;
+    slides[start].classList.add('from-right');
+    render();
+    initialized = true;
+  })();
+})();
+</script>
+
+</body>
+</html>
