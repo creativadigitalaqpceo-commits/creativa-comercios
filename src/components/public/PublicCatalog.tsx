@@ -208,13 +208,6 @@ export const PublicCatalog: React.FC = () => {
           <span className="text-slate-500">•</span>
           <span>Catálogo Oficial</span>
         </div>
-
-        <button
-          onClick={() => setViewMode('merchant_dashboard')}
-          className="text-xs text-indigo-400 hover:text-white font-semibold transition"
-        >
-          ← Regresar al Sistema / Acceso
-        </button>
       </div>
 
       {/* Hero Banner */}
