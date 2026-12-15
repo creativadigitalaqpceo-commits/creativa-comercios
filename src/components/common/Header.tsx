@@ -274,26 +274,11 @@ export const Header: React.FC = () => {
               setSbKeyInput(creds.anonKey);
               setShowSupabaseModal(true);
             }}
-            title={
-              isSupabaseConnected
-                ? '🟢 Supabase Conectado: Usando únicamente datos de PostgreSQL Supabase en tiempo real'
-                : '🟡 Supabase: Configurar credenciales para cargar únicamente datos de Supabase'
-            }
-            className={`flex items-center space-x-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold border transition cursor-pointer ${
-              isSupabaseConnected
-                ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/30'
-                : 'bg-amber-500/20 border-amber-500/40 text-amber-300 hover:bg-amber-500/30'
-            }`}
+            title="Base de datos"
+            className="flex items-center space-x-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold border transition cursor-pointer bg-slate-800/90 border-slate-700 text-slate-200 hover:bg-slate-700/90"
           >
-            <Database className="w-3 h-3 text-emerald-400" />
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                isSupabaseConnected ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
-              }`}
-            ></span>
-            <span className="hidden sm:inline">
-              {isSupabaseConnected ? 'Supabase En Vivo' : 'Supabase Conectar'}
-            </span>
+            <Database className="w-3 h-3 text-slate-300" />
+            <span className="hidden sm:inline">Base de Datos</span>
           </button>
 
           {/* Quick Access to Supabase DB for Super Admin */}
@@ -795,53 +780,14 @@ export const Header: React.FC = () => {
 
             {/* Modal Body */}
             <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
-              {/* Status Banner */}
-              <div
-                className={`p-3.5 rounded-xl border text-xs flex items-start space-x-3 ${
-                  isSupabaseConnected && !supabaseError
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                    : 'bg-amber-50 border-amber-200 text-amber-900'
-                }`}
-              >
-                <CheckCircle2
-                  className={`w-4 h-4 shrink-0 mt-0.5 ${
-                    isSupabaseConnected && !supabaseError ? 'text-emerald-600' : 'text-amber-600'
-                  }`}
-                />
+              {/* Status Banner - Neutral */}
+              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50 text-xs flex items-start space-x-3 text-slate-700">
+                <Database className="w-4 h-4 shrink-0 mt-0.5 text-indigo-500" />
                 <div className="flex-1">
-                  <p className="font-semibold text-xs">
-                    {isSupabaseConnected && !supabaseError
-                      ? 'Operando 100% con datos de Supabase'
-                      : supabaseError
-                      ? 'Aviso de permisos / escritura en Supabase'
-                      : 'Conexión pendiente o error en Supabase'}
-                  </p>
+                  <p className="font-semibold text-xs">Configuración de Base de Datos</p>
                   <p className="text-[11px] mt-0.5 opacity-90">
-                    {supabaseError
-                      ? supabaseError
-                      : isSupabaseConnected
-                      ? 'Los comercios, usuarios (Admin y Vendedor), productos, pedidos y citas se sincronizan en tiempo real con PostgreSQL.'
-                      : 'Ingresa tu Project URL y Anon Key a continuación o agrégalos en variables de entorno VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY.'}
+                    Configura tu Project URL y Anon Key a continuación para conectar con Supabase.
                   </p>
-                  {supabaseError && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard.writeText(SUPABASE_FIX_POLICIES_SQL);
-                        setCopiedFixSql(true);
-                        addToast(
-                          'purple',
-                          'fix_policies.sql Copiado',
-                          'Pégalo y ejecútalo en el SQL Editor de Supabase para habilitar escritura.'
-                        );
-                        setTimeout(() => setCopiedFixSql(false), 2500);
-                      }}
-                      className="mt-2 inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition cursor-pointer"
-                    >
-                      {copiedFixSql ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedFixSql ? '¡fix_policies.sql Copiado!' : 'Copiar fix_policies.sql'}</span>
-                    </button>
-                  )}
                 </div>
               </div>
 
@@ -855,10 +801,10 @@ export const Header: React.FC = () => {
                     </p>
                   </div>
                   <button
-                    disabled={isSyncingSb || isSupabaseLoading}
+                    disabled={isSyncingSb}
                     onClick={async () => {
                       setIsSyncingSb(true);
-                      const ok = await reloadFromSupabase();
+                      const ok = await reloadFromSupabase(true);
                       setIsSyncingSb(false);
                       if (ok) {
                         setShowSupabaseModal(false);
@@ -866,8 +812,8 @@ export const Header: React.FC = () => {
                     }}
                     className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-semibold text-xs shadow-xs transition cursor-pointer"
                   >
-                    <RefreshCw className={`w-3.5 h-3.5 ${isSyncingSb || isSupabaseLoading ? 'animate-spin' : ''}`} />
-                    <span>{isSyncingSb || isSupabaseLoading ? 'Cargando...' : 'Recargar Datos'}</span>
+                    <RefreshCw className={`w-3.5 h-3.5 ${isSyncingSb ? 'animate-spin' : ''}`} />
+                    <span>Recargar Datos</span>
                   </button>
                 </div>
               </div>
@@ -913,8 +859,7 @@ export const Header: React.FC = () => {
                     type="button"
                     onClick={async () => {
                       saveSupabaseCredentials(sbUrlInput, sbKeyInput);
-                      addToast('info', 'Conectando Supabase', 'Validando credenciales y cargando tablas...');
-                      await reloadFromSupabase(false);
+                      await reloadFromSupabase(true);
                     }}
                     className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-xs transition cursor-pointer"
                   >

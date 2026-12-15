@@ -113,7 +113,7 @@ export const LoginModule: React.FC = () => {
 
     setIsConnectingSb(true);
     saveSupabaseCredentials(sbUrl.trim(), sbAnonKey.trim());
-    const ok = await reloadFromSupabase(false);
+    const ok = await reloadFromSupabase(true);
     setIsConnectingSb(false);
     if (ok) {
       setErrorMessage(null);
@@ -126,7 +126,7 @@ export const LoginModule: React.FC = () => {
     const res = await seedSupabaseTestData();
     if (res.success) {
       addToast('success', 'Datos cargados en Supabase', res.message);
-      await reloadFromSupabase(false);
+      await reloadFromSupabase(true);
     } else {
       addToast('warning', 'Aviso al cargar datos', res.message);
     }
@@ -163,27 +163,8 @@ export const LoginModule: React.FC = () => {
           </div>
         </div>
 
-        {/* Geographic, Timezone & Live Supabase Badge */}
+        {/* Geographic & Timezone */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-slate-300">
-          <button
-            type="button"
-            onClick={() => setShowSupabasePanel((prev) => !prev)}
-            className={`flex items-center space-x-1.5 px-3 py-1 rounded-full border text-[11px] font-semibold transition cursor-pointer ${
-              isSupabaseConnected
-                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25'
-                : 'bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25'
-            }`}
-          >
-            <Database className="w-3.5 h-3.5 shrink-0" />
-            <span>
-              {isSupabaseLoading
-                ? 'Conectando Supabase...'
-                : isSupabaseConnected
-                ? `Supabase En Vivo (${tenants.length} comercios • ${availableUsers.length} usuarios)`
-                : 'Conectar Supabase'}
-            </span>
-          </button>
-
           <div className="flex items-center space-x-1.5 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 font-medium text-[11px]">
             <MapPin className="w-3.5 h-3.5 text-rose-400 shrink-0" />
             <span>Arequipa, Perú</span>
@@ -321,11 +302,11 @@ export const LoginModule: React.FC = () => {
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     <button
                       type="submit"
-                      disabled={isConnectingSb || isSupabaseLoading}
+                      disabled={isConnectingSb}
                       className="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] transition disabled:opacity-50 cursor-pointer"
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 ${isConnectingSb || isSupabaseLoading ? 'animate-spin' : ''}`} />
-                      <span>{isConnectingSb || isSupabaseLoading ? 'Conectando...' : 'Conectar y Cargar Datos'}</span>
+                      <RefreshCw className={`w-3.5 h-3.5 ${isConnectingSb ? 'animate-spin' : ''}`} />
+                      <span>Conectar y Cargar Datos</span>
                     </button>
 
                     {isSupabaseConnected && availableUsers.length === 0 && (
@@ -359,31 +340,17 @@ export const LoginModule: React.FC = () => {
               type="button"
               onClick={() => setShowSupabasePanel((prev) => !prev)}
               title="Configurar conexión Supabase"
-              className={`shrink-0 inline-flex items-center space-x-1 px-2 py-1 rounded-lg text-[10px] font-bold border cursor-pointer ${
-                isSupabaseConnected
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  : 'bg-amber-50 text-amber-700 border-amber-200'
-              }`}
+              className="shrink-0 inline-flex items-center space-x-1 px-2 py-1 rounded-lg text-[10px] font-bold border cursor-pointer"
             >
-              {isSupabaseConnected ? (
-                <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-              ) : (
-                <Database className="w-3 h-3 text-amber-600" />
-              )}
-              <span>{isSupabaseConnected ? 'En Línea' : 'Sin BD'}</span>
+              <Database className="w-3 h-3" />
+              <span>Configurar Supabase</span>
             </button>
           </div>
 
-          {!isSupabaseConnected && (
-            <div className="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1.5">
-              <div className="font-bold flex items-center space-x-1.5">
-                <Database className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>Supabase no conectado</span>
-              </div>
-              <p className="text-[11px] leading-relaxed">
-                {supabaseError ||
-                  'Configura tu URL y Anon Key en el panel izquierdo para cargar los usuarios y comercios desde Supabase.'}
-              </p>
+          {errorMessage && (
+            <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start space-x-2">
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+              <span>{errorMessage}</span>
             </div>
           )}
 
@@ -417,11 +384,7 @@ export const LoginModule: React.FC = () => {
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="block font-bold text-slate-700">Contraseña</label>
-                <span className="text-[11px] text-slate-400 font-mono">
-                  {isSupabaseConnected
-                    ? `${availableUsers.length} usuarios en Supabase`
-                    : 'Requiere Supabase'}
-                </span>
+                <span className="text-[11px] text-slate-400 font-mono">Validación de credenciales</span>
               </div>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
@@ -466,11 +429,11 @@ export const LoginModule: React.FC = () => {
             {/* Submit Button */}
             <button
               type="submit"
-              disabled={isLoading || isSupabaseLoading}
+              disabled={isLoading}
               className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center space-x-2 cursor-pointer disabled:opacity-60"
             >
-              {isLoading || isSupabaseLoading ? (
-                <span>{isSupabaseLoading ? 'Cargando datos de Supabase...' : 'Validando credenciales...'}</span>
+              {isLoading ? (
+                <span>Validando credenciales...</span>
               ) : (
                 <>
                   <span>Ingresar al Sistema</span>
@@ -491,16 +454,8 @@ export const LoginModule: React.FC = () => {
         </div>
 
         <div className="flex items-center space-x-2 text-[11px]">
-          <span
-            className={`w-2 h-2 rounded-full ${
-              isSupabaseConnected ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
-            }`}
-          ></span>
-          <span>
-            {isSupabaseConnected
-              ? 'PostgreSQL Supabase Conectado (Datos en Tiempo Real)'
-              : 'Esperando enlace con proyecto Supabase'}
-          </span>
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Plataforma Comercial Multi-Tenant en Línea</span>
         </div>
       </footer>
     </div>

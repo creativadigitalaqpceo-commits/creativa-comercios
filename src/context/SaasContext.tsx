@@ -590,7 +590,9 @@ export const SaasProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         if (!writeCheck.canWrite) {
           setSupabaseError(writeCheck.message);
-          addToast('warning', 'Políticas RLS Bloqueando Escritura', writeCheck.message);
+          if (!silent) {
+            addToast('warning', 'Políticas RLS Bloqueando Escritura', writeCheck.message);
+          }
         } else {
           setSupabaseError(null);
           if (!silent) {
@@ -2419,7 +2421,7 @@ export const SaasProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const resetToInitialData = () => {
-    reloadFromSupabase(false);
+    reloadFromSupabase(true);
   };
 
   const unreadAlertsCount = alerts.filter((a) => !a.read).length;

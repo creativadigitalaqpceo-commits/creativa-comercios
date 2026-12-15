@@ -139,48 +139,10 @@ const RootApplication: React.FC = () => {
     isAuthenticated,
     viewMode,
     setViewMode,
-    isSupabaseLoading,
-    isSupabaseConnected,
-    supabaseError,
-    tenants,
   } = useSaas();
 
-  // If viewing the public catalog, allow access without requiring login
+  // If viewing the public catalog, render storefront directly - connection is discreetly maintained in background
   if (viewMode === 'public_catalog') {
-    if (isSupabaseLoading && tenants.length === 0) {
-      return (
-        <div className="min-h-screen bg-slate-50 font-sans text-slate-900 flex flex-col items-center justify-center p-6 text-center space-y-3">
-          <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm font-bold text-slate-800">Cargando catálogo desde Supabase...</p>
-          <p className="text-xs text-slate-500">Conectando con la base de datos en tiempo real</p>
-          <ToastContainer />
-        </div>
-      );
-    }
-
-    if (!isSupabaseConnected && tenants.length === 0) {
-      return (
-        <div className="min-h-screen bg-slate-50 font-sans text-slate-900 flex flex-col items-center justify-center p-6 text-center space-y-4">
-          <div className="max-w-md bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-            <h2 className="text-base font-bold text-slate-900">Catálogo sin conexión a Supabase</h2>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              {supabaseError || 'No hay conexión activa con Supabase para mostrar el catálogo de esta tienda.'}
-            </p>
-            <button
-              onClick={() => {
-                window.history.replaceState({}, '', window.location.pathname);
-                setViewMode('merchant_dashboard');
-              }}
-              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition cursor-pointer"
-            >
-              Ir a Configurar Supabase / Acceso
-            </button>
-          </div>
-          <ToastContainer />
-        </div>
-      );
-    }
-
     return (
       <div className="min-h-screen bg-slate-50 font-sans text-slate-900 selection:bg-indigo-500 selection:text-white">
         <PublicCatalog />
