@@ -133,8 +133,32 @@ export const CatalogModule: React.FC = () => {
     const img1 = newProductImage1.trim() || PRODUCT_PHOTO_PRESETS[0].f1;
     const img2 = newProductImage2.trim() || img1;
 
-    // New products are created without variants unless they are explicitly added
-    // (the edit flow has an "Agregar Variante" control).
+    // One default variant with the stock entered in the form so the product
+    // is not created with 0 stock. Additional variants can be added via edit.
+    const cleanPrefix =
+      newProductName
+        .trim()
+        .replace(/[^a-zA-Z0-9]/g, '')
+        .substring(0, 3)
+        .toUpperCase() || 'PRD';
+    const uniqueTag = Date.now().toString(36).slice(-4).toUpperCase();
+    const defaultSku = newProductSku.trim() || `${cleanPrefix}-${uniqueTag}-01`;
+    const initialStock = Number(newProductStock) || 0;
+
+    const defaultVariants: ProductVariant[] = [
+      {
+        id: `var-${Date.now()}-1`,
+        sku: defaultSku,
+        name: 'Estándar / Modelo Base',
+        price: Number(newProductPrice),
+        cost: Math.round(Number(newProductPrice) * 0.45 * 100) / 100,
+        stockActual: initialStock,
+        stockReservado: 0,
+        puntoReorden: Math.max(1, Math.floor(initialStock * 0.2)),
+        location: 'Almacén Central',
+      },
+    ];
+
     setIsSavingProduct(true);
     try {
       await addProduct({
@@ -144,7 +168,7 @@ export const CatalogModule: React.FC = () => {
         image: img1,
         images: [img1, img2],
         basePrice: Number(newProductPrice),
-        variants: [],
+        variants: defaultVariants,
       });
 
       setShowAddModal(false);
