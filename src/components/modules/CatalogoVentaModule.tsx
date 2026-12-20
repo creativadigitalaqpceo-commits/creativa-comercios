@@ -32,8 +32,14 @@ export const CatalogoVentaModule: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
 
-  // Generate unique URL based on current domain and active tenant slug
-  const originUrl = typeof window !== 'undefined' ? window.location.origin : 'https://galerias.pe';
+  // Generate unique URL based on current domain and active tenant slug.
+  // The app is served under GitHub Pages at /creativa-comercios/, so
+  // window.location.origin alone drops the base path and produces broken links
+  // like ...?tienda=... instead of .../creativa-comercios/?tienda=....
+  const basePath = (import.meta.env as any).BASE_URL || '/creativa-comercios/';
+  const originUrl = typeof window !== 'undefined'
+    ? `${window.location.origin}${window.location.origin.includes('localhost') ? '' : basePath}`
+    : `https://galerias.pe${basePath}`;
   const uniqueUrl = `${originUrl}?tienda=${activeTenant.slug}`;
 
   // WhatsApp share link (Official WhatsApp 983844572)
