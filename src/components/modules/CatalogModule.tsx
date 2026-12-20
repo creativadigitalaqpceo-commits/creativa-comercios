@@ -133,41 +133,8 @@ export const CatalogModule: React.FC = () => {
     const img1 = newProductImage1.trim() || PRODUCT_PHOTO_PRESETS[0].f1;
     const img2 = newProductImage2.trim() || img1;
 
-    const cleanPrefix =
-      newProductName
-        .trim()
-        .replace(/[^a-zA-Z0-9]/g, '')
-        .substring(0, 3)
-        .toUpperCase() || 'PRD';
-    const uniqueTag = Date.now().toString(36).slice(-4).toUpperCase();
-    const baseSku = newProductSku.trim() || `${cleanPrefix}-${uniqueTag}-01`;
-    const variant2Sku = baseSku.endsWith('-01') ? baseSku.replace(/-01$/, '-02') : `${baseSku}-02`;
-
-    const baseVariants: ProductVariant[] = [
-      {
-        id: `var-${Date.now()}-1`,
-        sku: baseSku,
-        name: 'Estándar / Modelo Base',
-        price: Number(newProductPrice),
-        cost: Number(newProductPrice) * 0.45,
-        stockActual: Number(newProductStock) || 20,
-        stockReservado: 0,
-        puntoReorden: 8,
-        location: 'Almacén Central',
-      },
-      {
-        id: `var-${Date.now()}-2`,
-        sku: variant2Sku,
-        name: 'Edición Especial / Color Dark',
-        price: Number(newProductPrice) * 1.2,
-        cost: Number(newProductPrice) * 0.5,
-        stockActual: Math.floor(Number(newProductStock) * 0.6) || 12,
-        stockReservado: 0,
-        puntoReorden: 5,
-        location: 'Almacén Central',
-      },
-    ];
-
+    // New products are created without variants unless they are explicitly added
+    // (the edit flow has an "Agregar Variante" control).
     setIsSavingProduct(true);
     try {
       await addProduct({
@@ -177,7 +144,7 @@ export const CatalogModule: React.FC = () => {
         image: img1,
         images: [img1, img2],
         basePrice: Number(newProductPrice),
-        variants: baseVariants,
+        variants: [],
       });
 
       setShowAddModal(false);
