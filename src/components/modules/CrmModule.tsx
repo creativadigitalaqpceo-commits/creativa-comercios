@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useSaas } from '../../context/SaasContext';
 import { Customer, CustomerSegment } from '../../types/saas';
-import { saveCustomerToSupabase } from '../../services/supabase';
 import {
   Users,
   Search,
@@ -22,7 +21,7 @@ import {
 } from 'lucide-react';
 
 export const CrmModule: React.FC = () => {
-  const { customers, interactions, addCustomer, addInteraction, addToast, hasPermission, currentUser } = useSaas();
+  const { customers, interactions, addCustomer, addInteraction, hasPermission, currentUser } = useSaas();
 
   const [search, setSearch] = useState('');
   const [segmentFilter, setSegmentFilter] = useState<string>('todos');
@@ -138,27 +137,6 @@ export const CrmModule: React.FC = () => {
     }
   };
 
-  // Kanban pipeline columns based on customer segments
-  const pipelineColumns: CustomerSegment[] = ['Nuevo', 'Recurrente', 'VIP', 'En Riesgo'];
-
-  // Count customers per segment for column headers
-  const countsBySegment: Record<string, number> = pipelineColumns.reduce(
-    (acc, seg) => ({ ...acc, [seg]: customers.filter((c) => c.segment === seg).length }),
-    {} as Record<string, number>,
-  );
-
-  // Change the segment of a customer when dropping onto another column
-  const handleDropSegment = async (draggedId: string, targetSegment: CustomerSegment) => {
-    const draggedCustomer = customers.find((c) => c.id === draggedId);
-    if (!draggedCustomer || draggedCustomer.segment === targetSegment) return;
-
-    const updatedCustomer: Customer = { ...draggedCustomer, segment: targetSegment };
-    const res = await saveCustomerToSupabase(updatedCustomer);
-    if (!res.success) {
-      addToast('warning', 'No se pudo actualizar segmento', res.error || 'Inténtalo de nuevo.');
-    }
-  };
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -189,8 +167,8 @@ export const CrmModule: React.FC = () => {
 
       {/* Main Grid: Customer List on Left, Timeline on Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left Column: Kanban Pipeline (4 cols) */}
-        <div className={`${mobileView === 'detail' ? 'hidden lg:block' : 'block'} lg:col-span-4 space-y-4`}>
+        {/* Left Column: Customers List (5 cols) */}
+        <div className={`${mobileView === 'detail' ? 'hidden lg:block' : 'block'} lg:col-span-5 space-y-4`}>
           <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
             <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
@@ -203,69 +181,56 @@ export const CrmModule: React.FC = () => {
               />
             </div>
 
-            {/* Kanban Pipeline Columns */}
-            <div className="grid grid-cols-4 gap-3 space-y-4">
-              {pipelineColumns.map((seg) => {
-                const colCustomers = customers.filter((c) => c.segment === seg);
-                const colConfig: Record<string, { icon: string; color: string }> = {
-                  Nuevo: { icon: '🎯', color: 'border-emerald-200 bg-emerald-50' },
-                  Recurrente: { icon: '🔄', color: 'border-indigo-200 bg-indigo-50' },
-                  VIP: { icon: '💎', color: 'border-amber-200 bg-amber-50' },
-                  'En Riesgo': { icon: '🚨', color: 'border-rose-200 bg-rose-50' },
-                };
-                const cfg = colConfig[seg] || colConfig['Nuevo'];
+            {/* Segment Filter Badges */}
+            <div className="flex items-center space-x-1.5 overflow-x-auto pb-1 scrollbar-none">
+              {['todos', 'VIP', 'Recurrente', 'Nuevo', 'En Riesgo'].map((seg) => (
+                <button
+                  key={seg}
+                  onClick={() => setSegmentFilter(seg)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer ${
+                    segmentFilter === seg
+                      ? 'bg-slate-900 text-white'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  {seg}
+                </button>
+              ))}
+            </div>
+
+            {/* List */}
+            <div className="space-y-2 max-h-[520px] overflow-y-auto pr-1">
+              {filteredCustomers.map((cust) => {
+                const isSelected = selectedCustomer?.id === cust.id;
                 return (
                   <div
-                    key={seg}
-                    className={`rounded-xl border p-2 space-y-2 ${cfg.color}`}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      const draggedId = e.dataTransfer.getData('text/plain');
-                      if (draggedId) handleDropSegment(draggedId, seg);
+                    key={cust.id}
+                    onClick={() => {
+                      setSelectedCustomerId(cust.id);
+                      setMobileView('detail');
                     }}
+                    className={`p-3 rounded-xl border cursor-pointer transition flex items-center justify-between ${
+                      isSelected
+                        ? 'border-indigo-500 bg-indigo-50/50 shadow-xs'
+                        : 'border-slate-100 hover:border-slate-300 bg-white'
+                    }`}
                   >
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                        {cfg.icon} {seg}
-                      </span>
-                      <span className="text-[10px] font-bold text-slate-400 bg-slate-200 px-2 py-0.5 rounded-full">
-                        {colCustomers.length}
-                      </span>
+                    <div className="min-w-0 pr-2">
+                      <div className="flex items-center space-x-2">
+                        <span className="font-bold text-xs text-slate-900 truncate">{cust.name}</span>
+                        {getSegmentBadge(cust.segment)}
+                      </div>
+                      <div className="text-[11px] text-slate-500 mt-0.5 flex items-center space-x-1 font-mono">
+                        <Phone className="w-3 h-3 text-slate-400" />
+                        <span>{cust.phone}</span>
+                      </div>
                     </div>
-                    <div className="space-y-1 min-h-[200px]">
-                      {colCustomers.map((cust) => (
-                        <div
-                          key={cust.id}
-                          className={`p-2 rounded-lg border cursor-pointer transition flex items-center justify-between ${
-                            selectedCustomer?.id === cust.id
-                              ? 'border-indigo-500 bg-indigo-50/50 shadow-xs'
-                              : 'border-slate-200 hover:border-slate-300 bg-white'
-                          }`}
-                          onClick={() => {
-                            setSelectedCustomerId(cust.id);
-                            setMobileView('detail');
-                          }}
-                          draggable
-                          onDragStart={(e) => {
-                            e.dataTransfer.setData('text/plain', cust.id);
-                            e.dataTransfer.effectAllowed = 'move';
-                          }}
-                        >
-                          <div className="min-w-0 pr-2">
-                            <span className="font-bold text-xs text-slate-900 truncate block">
-                              {cust.name}
-                            </span>
-                            <div className="text-[10px] text-slate-400 flex items-center space-x-1 font-mono mt-0.5">
-                              <Phone className="w-3 h-3 text-slate-400" />
-                              <span>{cust.phone}</span>
-                            </div>
-                          </div>
-                          <div className="text-[10px] font-bold text-slate-700 tabular-nums">
-                            S/ {cust.totalSpent.toFixed(2)}
-                          </div>
-                        </div>
-                      ))}
+
+                    <div className="text-right shrink-0">
+                      <div className="text-xs font-extrabold text-slate-900 tabular-nums">
+                        S/ {cust.totalSpent.toFixed(2)}
+                      </div>
+                      <div className="text-[10px] text-slate-400">{cust.totalOrders} pedidos</div>
                     </div>
                   </div>
                 );
@@ -274,8 +239,8 @@ export const CrmModule: React.FC = () => {
           </div>
         </div>
 
-        {/* Right Column: Customer Details & Interaction Timeline (8 cols) */}
-        <div className={`${mobileView === 'list' ? 'hidden lg:block' : 'block'} lg:col-span-8`}>
+        {/* Right Column: Customer Details & Interaction Timeline (7 cols) */}
+        <div className={`${mobileView === 'list' ? 'hidden lg:block' : 'block'} lg:col-span-7`}>
           {selectedCustomer ? (
             <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-5">
               {/* Mobile Back to List Button */}
